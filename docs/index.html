@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopLens · Customer segments, churn and lifetime value from real retail data</title>
+<meta name="description" content="Two years of real online-retail transactions turned into retention cohorts, RFM segments, a churn model and lifetime-value ranking, tested on a later period.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/kit.css?v=2">
+<style>
+  :root{--acc:#f97316;--acc2:#db2777}
+  .segcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px} @media (max-width:900px){.segcards{grid-template-columns:repeat(2,1fr)}} @media (max-width:520px){.segcards{grid-template-columns:1fr}}
+  .seg-c{cursor:pointer;transition:transform .2s,box-shadow .2s;border-top:4px solid var(--c)} .seg-c:hover{transform:translateY(-3px)} .seg-c.on{box-shadow:0 0 0 2px var(--c),var(--shadow)}
+  .seg-c .n{font:800 26px var(--font)} .seg-c dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:10px 0 0;font-size:13px} .seg-c dt{color:var(--mute)} .seg-c dd{margin:0;text-align:right;font-family:var(--mono)}
+  .funnel{display:grid;gap:8px} .fstep{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:14px}
+  .fbar{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transform-origin:left;transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1)} .in .fbar{transform:scaleX(var(--w))}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#"><i>SL</i>ShopLens</a>
+  <nav><a href="#overview">Overview</a><a href="#cohorts">Retention</a><a href="#segments">Segments</a><a href="#churn">Churn</a><a href="#value">Value</a><a href="#method">Method</a></nav>
+  <a class="iconbtn" href="https://github.com/tahmidashraf/customer-segmentation-clv" title="Code on GitHub" aria-label="Code on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
+  <button class="iconbtn" data-theme-toggle aria-label="Switch theme">◐</button>
+</div></header>
+
+<section class="hero">
+  <canvas class="bgfx" id="fx"></canvas>
+  <div class="wrap">
+    <span class="eyebrow">● Customer analytics · real transactions · Dec 2010 – Dec 2011</span>
+    <h1>Which customers matter, <span class="grad">and which are leaving?</span></h1>
+    <p class="lead">A year of real orders from a UK online gift retailer, turned into retention cohorts, customer segments, a churn model and a lifetime-value ranking. The models are trained at one date and tested at a later one, on customers they have not been scored on.</p>
+    <div class="btns"><a class="btn primary" href="#segments">Explore the segments</a><a class="btn" href="#value">Who to look after</a><a class="btn" href="https://github.com/tahmidashraf/customer-segmentation-clv">View code</a></div>
+  </div>
+  <div class="scrollcue"><span></span>scroll</div>
+</section>
+
+<section id="overview"><div class="wrap">
+  <div class="sec-h rv"><div class="kicker">The business in numbers</div><h2 id="ovTitle">A few customers carry the revenue</h2><p id="ovLead"></p></div>
+  <div class="grid g4">
+    <div class="card stat rv"><div class="num" id="kCust">–</div><div class="lbl">Customers with an ID</div></div>
+    <div class="card stat rv d1"><div class="num" id="kOrders">–</div><div class="lbl">Orders</div></div>
+    <div class="card stat rv d2"><div class="num" id="kRev">–</div><div class="lbl">Revenue after cleaning (£)</div></div>
+    <div class="card stat rv d3"><div class="num" id="kTop">–</div><div class="lbl">Revenue from the top 20% of customers</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card chartcard rv" id="monCard"><div class="head"><h3>Monthly revenue and active customers</h3>
+      <div class="legend"><span><b style="background:#f97316"></b>Revenue (£k)</span><span><b style="background:#db2777"></b>Active customers</span></div></div><canvas id="cMonthly"></canvas>
+      <div class="note">Revenue builds towards a November peak, as shops stock up for Christmas. December 2011 is excluded because the data stops on the 9th.</div></div>
+    <div class="card chartcard rv d1" id="lzCard"><div class="head"><h3>Share of revenue vs share of customers</h3>
+      <div class="legend"><span><b style="background:#f97316"></b>Actual</span><span><b style="background:#94a3b8"></b>Perfect equality</span></div></div><canvas id="cLorenz"></canvas></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card chartcard rv" id="dhCard"><div class="head"><h3>When orders are placed (day × hour)</h3></div><canvas id="cDH"></canvas><div class="note">The shop takes almost no orders on Saturdays.</div></div>
+    <div class="card chartcard rv d1" id="ctCard"><div class="head"><h3>Revenue by country (£)</h3></div><canvas id="cCountry"></canvas></div>
+  </div>
+</div></section>
+
+<section id="cohorts"><div class="wrap">
+  <div class="sec-h rv"><div class="kicker">Retention</div><h2>Most new customers never come back</h2>
+    <p>Each row is the group of customers whose first order fell in that month. Each cell shows what share of them ordered again that many months later.</p></div>
+  <div class="card chartcard rv" id="cohCard"><canvas id="cCohort"></canvas><div class="note">Hover a cell for the exact share. Blank cells are months after the data ends.</div></div>
+</div></section>
+
+<section id="segments"><div class="wrap">
+  <div class="sec-h rv"><div class="kicker">Segmentation</div><h2>Four kinds of customer</h2>
+    <p>K-means on log-scaled recency, frequency and spend (RFM) at <span class="snap"></span>. Click a segment to highlight it. The last two rows show what each segment actually did over the following <span class="hz"></span> months.</p></div>
+  <div class="segcards" id="segCards"></div>
+  <div class="card chartcard rv" style="margin-top:18px" id="scCard"><div class="head"><h3>Customers by days since last order and total spend</h3><div class="legend" id="segLegend"></div></div><canvas id="cScatter"></canvas>
+    <div class="note" id="silNote"></div></div>
+</div></section>
+
+<section id="churn"><div class="wrap">
+  <div class="sec-h rv"><div class="kicker">Churn</div><h2>Spotting who will stop buying: the simple model wins</h2>
+    <p>"Churn" here means no order in the next <span class="hz"></span> months. The model was trained on customers as they stood on <span class="cutA"></span> and tested on customers as they stood on <span class="snap"></span>.</p></div>
+  <div class="grid g2">
+    <div class="card rv"><h3 style="margin-bottom:10px">Test results (cutoff <span class="snap"></span>)</h3><table class="t" id="tChurn"><thead><tr><th>Model</th><th class="n">AUROC</th><th class="n">PR-AUC</th></tr></thead><tbody></tbody></table>
+      <div class="note" id="churnNote"></div></div>
+    <div class="card chartcard rv d1" id="rocCard"><div class="head"><h3>ROC curve on the later period</h3><div class="legend"><span><b style="background:#f97316"></b>Logistic</span><span><b style="background:#db2777"></b>XGBoost</span><span><b style="background:#94a3b8"></b>Recency only</span></div></div><canvas id="cRoc"></canvas></div>
+  </div>
+  <div class="card chartcard rv" style="margin-top:18px" id="impCard"><div class="head"><h3>What the churn model relies on (XGBoost gain)</h3></div><canvas id="cImp"></canvas></div>
+</div></section>
+
+<section id="value"><div class="wrap">
+  <div class="sec-h rv"><div class="kicker">Lifetime value</div><h2>Past spending already does most of the work</h2>
+    <p>A model predicts each customer's spend over the next <span class="hz"></span> months. If the retailer looks after the top-ranked customers first, how much of that period's revenue does it cover? The honest answer: the model beats a simple ranking by past spend rate only slightly, which is itself worth knowing before building anything more complex.</p></div>
+  <div class="grid g2">
+    <div class="card chartcard rv" id="capCard"><div class="head"><h3>Share of next-<span class="hz"></span>-month revenue covered by the top X% of customers</h3>
+      <div class="legend"><span><b style="background:#f97316"></b>Model</span><span><b style="background:#94a3b8"></b>Past spend rate</span><span><b style="background:#e5e7eb"></b>Perfect hindsight</span></div></div><canvas id="cCapture"></canvas></div>
+    <div class="grid" style="align-content:start">
+      <div class="card stat rv"><div class="num" id="kCap">–</div><div class="lbl" id="kCapL">Revenue covered by the top 20%</div></div>
+      <div class="card stat rv d1"><div class="num" id="kRho">–</div><div class="lbl" id="kRhoL">Rank correlation with actual spend</div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="sec-h rv"><div class="kicker">Method</div><h2>From raw lines to decisions</h2></div>
+  <div class="grid g2">
+    <div class="card rv"><h3 style="margin-bottom:12px">Cleaning, step by step</h3><div class="funnel" id="funnel"></div>
+      <div class="note">Data: Online Retail, UCI Machine Learning Repository, CC BY 4.0 (Chen, Sain and Guo, 2012).</div></div>
+    <div class="steps">
+      <div class="card rv"><h3>Cohorts and concentration</h3><p>Group customers by first-order month and follow them; measure how revenue concentrates in the top customers.</p></div>
+      <div class="card rv"><h3>Segments</h3><p>K-means with four clusters on log-scaled RFM, chosen for interpretability; silhouette scores for 3 to 6 clusters are reported.</p></div>
+      <div class="card rv"><h3>Backtest, not random split</h3><p>Features are built from history before a cutoff and the label comes from the <span class="hz"></span> months after it. Train at <span class="cutA"></span>, test at <span class="snap"></span>.</p></div>
+      <div class="card rv"><h3>Compare with simple rules</h3><p>The churn model is compared with ranking by recency; the value model with each customer's past spend rate.</p></div>
+    </div>
+  </div>
+  <div class="card rv" style="margin-top:18px"><h3>Limitations</h3><p>Only customers with an ID are included, and the shop sells mainly to wholesalers, so a few accounts dominate. The churn window is a business choice; other windows would give different rates. One year of data limits how far ahead the models can be tested. Segment names describe medians and do not fit every customer.</p></div>
+</div></section>
+
+<footer><div class="wrap"><span>Built by <a href="https://github.com/tahmidashraf">Md Tahmid Ashraf Chowdhury</a> · Data: UCI, CC BY 4.0</span><span><a href="https://github.com/tahmidashraf/customer-segmentation-clv">Code (MIT)</a></span></div></footer>
+<script src="assets/kit.js?v=2"></script>
+<script src="assets/app.js?v=3"></script>
+</body>
+</html>
