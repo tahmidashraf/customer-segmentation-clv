@@ -5,3 +5,4 @@ __pycache__/
 *.xlsx
 *.zip
 *.parquet
+!docs/tool/samples/*.csv
