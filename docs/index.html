@@ -7,7 +7,7 @@
 <meta name="description" content="Two years of real online-retail transactions turned into retention cohorts, RFM segments, a churn model and lifetime-value ranking, tested on a later period.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/kit.css?v=2">
+<link rel="stylesheet" href="assets/kit.css?v=5">
 <style>
   :root{--acc:#f97316;--acc2:#db2777}
   .segcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px} @media (max-width:900px){.segcards{grid-template-columns:repeat(2,1fr)}} @media (max-width:520px){.segcards{grid-template-columns:1fr}}
@@ -20,7 +20,7 @@
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#"><i>SL</i>ShopLens</a>
-  <nav><a href="#overview">Overview</a><a href="#cohorts">Retention</a><a href="#segments">Segments</a><a href="#churn">Churn</a><a href="#value">Value</a><a href="#method">Method</a></nav>
+  <nav><a href="tool/" style="color:var(--acc);font-weight:600">Try on your data</a><a href="#overview">Overview</a><a href="#cohorts">Retention</a><a href="#segments">Segments</a><a href="#churn">Churn</a><a href="#value">Value</a><a href="#method">Method</a></nav>
   <a class="iconbtn" href="https://github.com/tahmidashraf/customer-segmentation-clv" title="Code on GitHub" aria-label="Code on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
   <button class="iconbtn" data-theme-toggle aria-label="Switch theme">◐</button>
 </div></header>
@@ -31,10 +31,14 @@
     <span class="eyebrow">● Customer analytics · real transactions · Dec 2010 – Dec 2011</span>
     <h1>Which customers matter, <span class="grad">and which are leaving?</span></h1>
     <p class="lead">A year of real orders from a UK online gift retailer, turned into retention cohorts, customer segments, a churn model and a lifetime-value ranking. The models are trained at one date and tested at a later one, on customers they have not been scored on.</p>
-    <div class="btns"><a class="btn primary" href="#segments">Explore the segments</a><a class="btn" href="#value">Who to look after</a><a class="btn" href="https://github.com/tahmidashraf/customer-segmentation-clv">View code</a></div>
+    <div class="btns"><a class="btn primary" href="tool/">Analyse your customers</a><a class="btn" href="#segments">Explore the segments</a><a class="btn" href="#value">Who to look after</a><a class="btn" href="https://github.com/tahmidashraf/customer-segmentation-clv">View code</a></div>
   </div>
   <div class="scrollcue"><span></span>scroll</div>
 </section>
+
+<section style="padding:10px 0 0"><div class="wrap"><div class="card rv" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 12%,var(--card)),color-mix(in srgb,var(--acc2) 12%,var(--card)))">
+  <div><span class="pill">Free tool</span><h3 style="margin:8px 0 4px">Customer Analytics: use it on your own data</h3><p style="margin:0">Upload your own transactions for cohorts, segments, BG/NBD lifetime value checked on a holdout, and a backtested churn model. Runs in your browser; your data is never uploaded.</p></div>
+  <a class="btn primary" href="tool/">Open Customer Analytics →</a></div></div></section>
 
 <section id="overview"><div class="wrap">
   <div class="sec-h rv"><div class="kicker">The business in numbers</div><h2 id="ovTitle">A few customers carry the revenue</h2><p id="ovLead"></p></div>
@@ -111,7 +115,7 @@
 </div></section>
 
 <footer><div class="wrap"><span>Built by <a href="https://github.com/tahmidashraf">Md Tahmid Ashraf Chowdhury</a> · Data: UCI, CC BY 4.0</span><span><a href="https://github.com/tahmidashraf/customer-segmentation-clv">Code (MIT)</a></span></div></footer>
-<script src="assets/kit.js?v=2"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/kit.js?v=5"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>

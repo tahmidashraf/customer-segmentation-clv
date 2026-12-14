@@ -41,6 +41,20 @@ ShopLens takes a year of real orders from a UK online gift retailer (December 20
 4. **Backtest, not a random split.** Features use only history before a cutoff date, and the label comes from the 3 months after it.
 5. **Compare with simple rules.** The churn model is compared with ranking by recency, and the value model with each customer's past spend rate.
 
+## Customer Analytics: use it on your own transactions
+
+**Tool:** https://tahmidashraf.github.io/customer-segmentation-clv/tool/
+
+Upload transactions with a customer ID, a date and an amount (or quantity × price). You get:
+
+- **The basics:** retention cohorts, revenue concentration and monthly revenue.
+- **Segments:** k-means on log-scaled RFM, with the number of segments chosen by silhouette score, plus **HDBSCAN** to flag unusual big accounts.
+- **Lifetime value:** **BG/NBD + Gamma-Gamma** models, fitted by maximum likelihood, first checked on a holdout period and then refitted to predict each customer's purchases, chance of still being active, and value for the next period.
+- **Churn:** a **LightGBM churn model** backtested in time against a recency rule and BG/NBD.
+- **Downloads:** a scored table of every customer (CSV) and a PDF report.
+
+The tool says when a model is not trustworthy. On the sample data, BG/NBD under-predicts the Christmas quarter by about 25%, and its P(alive) cannot rank churn, so the churn risk falls back to LightGBM. Everything runs in Pyodide 0.29 in the browser.
+
 ## Run it
 
 ```bash
